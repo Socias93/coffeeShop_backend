@@ -8,6 +8,7 @@ const app = express();
 const PORT = 5555;
 
 app.use(express.json());
+app.use(express.urlencoded({ extended: true, limit: "10mb" }));
 
 app.use("/api/categories", categories);
 

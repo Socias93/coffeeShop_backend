@@ -1,5 +1,6 @@
 import express from "express";
-import { Category } from "./categories";
+import { Category, getCategories } from "./categories";
+import { validate } from "./schemas/RecipesSchema";
 
 const router = express.Router();
 
@@ -126,6 +127,7 @@ export function deleteRecipe(id: string): Recipe | undefined {
 const RECIPES_API = "/";
 const RECIPES_API_ID = "/:id";
 const NOT_FOUND = "Recipe not found";
+const CATEGORY_NOT_FOUND = "Category id not found";
 
 router.get(RECIPES_API, (req, res) => {
   return res.send(recipes);
@@ -137,6 +139,30 @@ router.get(RECIPES_API_ID, (req, res) => {
   if (!recipe) return res.status(400).send(NOT_FOUND);
 
   return res.status(200).send(recipe);
+});
+
+router.post(RECIPES_API, (req, res) => {
+  const validation = validate(req.body);
+  if (!validation.success)
+    return res.status(400).send(validation.error.issues[0].message);
+
+  const category = getCategories().find(
+    (category) => category.id === req.body.categoryId
+  );
+  if (!category) return res.status(400).send(CATEGORY_NOT_FOUND);
+
+  const newRecipe: Recipe = {
+    id: Date.now().toString(),
+    title: req.body.title,
+    category,
+    description: req.body.description,
+    ingredients: req.body.ingredients,
+    imageUrl: req.body.imageUrl,
+  };
+
+  recipes.push(newRecipe);
+
+  return res.status(200).send(newRecipe);
 });
 
 export default router;
