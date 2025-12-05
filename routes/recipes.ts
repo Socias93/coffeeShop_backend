@@ -124,9 +124,19 @@ export function deleteRecipe(id: string): Recipe | undefined {
 }
 
 const RECIPES_API = "/";
+const RECIPES_API_ID = "/:id";
+const NOT_FOUND = "Recipe not found";
 
 router.get(RECIPES_API, (req, res) => {
   return res.send(recipes);
+});
+
+router.get(RECIPES_API_ID, (req, res) => {
+  const recipe = recipes.find((recipe) => recipe.id === req.params.id);
+
+  if (!recipe) return res.status(400).send(NOT_FOUND);
+
+  return res.status(200).send(recipe);
 });
 
 export default router;
