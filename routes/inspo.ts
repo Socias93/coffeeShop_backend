@@ -63,9 +63,19 @@ export function deleteVideo(id: string): InspoVideo | undefined {
 }
 
 const INSPO_API = "/";
+const INSPO_API_ID = "/:id";
+const NOT_FOUND = "Inspo not found";
 
 router.get(INSPO_API, (req, res) => {
   return res.send(videos);
+});
+
+router.get(INSPO_API_ID, (req, res) => {
+  const video = videos.find((video) => video.id === req.params.id);
+
+  if (!video) return res.status(400).send(NOT_FOUND);
+
+  return res.status(200).send(video);
 });
 
 export default router;
