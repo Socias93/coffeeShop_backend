@@ -1,3 +1,5 @@
+import express from "express";
+
 export interface Category {
   id: string;
   name: string;
@@ -13,3 +15,13 @@ export const categories: Category[] = [
 export function getCategories(): Category[] {
   return categories;
 }
+
+const router = express.Router();
+
+const CATEGORY_API = "/";
+
+router.get(CATEGORY_API, (req, res) => {
+  return res.send(categories);
+});
+
+export default router;
