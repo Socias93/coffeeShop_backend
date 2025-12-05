@@ -1,6 +1,7 @@
 import express from "express";
 import categories from "./routes/categories";
 import recipes from "./routes/recipes";
+import inspo from "./routes/inspo";
 
 const app = express();
 
@@ -11,5 +12,7 @@ app.use(express.json());
 app.use("/api/categories", categories);
 
 app.use("/api/recipes", recipes);
+
+app.use("/api/inspo", inspo);
 
 app.listen(PORT, () => console.log(`Listening on port  ${PORT}`));
