@@ -96,4 +96,14 @@ router.post(INSPO_API, (req, res) => {
   return res.send(newVideo);
 });
 
+router.delete(INSPO_API_ID, (req, res) => {
+  const video = videos.find((video) => video.id === req.params.id);
+  if (!video) return res.status(400).send(NOT_FOUND);
+
+  const index = videos.indexOf(video);
+  videos.splice(index, 1);
+
+  return res.send(video);
+});
+
 export default router;
