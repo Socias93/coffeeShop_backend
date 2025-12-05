@@ -1,4 +1,7 @@
-import { Category } from "./fakeCategoryService";
+import express from "express";
+import { Category } from "./categories";
+
+const router = express.Router();
 
 export type Recipe = {
   id: string;
@@ -21,7 +24,7 @@ export interface RecipeData {
   image?: string;
 }
 
-let recipes: Recipe[] = [
+export let recipes: Recipe[] = [
   {
     id: "1",
     title: "Cappuccino",
@@ -119,3 +122,11 @@ export function deleteRecipe(id: string): Recipe | undefined {
   recipes = recipes.filter((r) => r.id !== id);
   return recipeInDb;
 }
+
+const RECIPES_API = "/";
+
+router.get(RECIPES_API, (req, res) => {
+  return res.send(recipes);
+});
+
+export default router;
