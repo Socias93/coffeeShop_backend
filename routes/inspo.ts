@@ -1,4 +1,5 @@
 import express from "express";
+import { validate } from "./schemas/InspoSchema";
 
 const router = express.Router();
 
@@ -76,6 +77,23 @@ router.get(INSPO_API_ID, (req, res) => {
   if (!video) return res.status(400).send(NOT_FOUND);
 
   return res.status(200).send(video);
+});
+
+router.post(INSPO_API, (req, res) => {
+  const validation = validate(req.body);
+  if (!validation.success)
+    return res.status(400).send(validation.error.issues[0].message);
+
+  const newVideo: InspoVideo = {
+    id: Date.now().toString(),
+    title: req.body.title,
+    videoUrl: req.body.videoUrl,
+    imageUrl: req.body.imageUrl,
+  };
+
+  videos.push(newVideo);
+
+  return res.send(newVideo);
 });
 
 export default router;
