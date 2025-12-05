@@ -165,4 +165,14 @@ router.post(RECIPES_API, (req, res) => {
   return res.status(200).send(newRecipe);
 });
 
+router.delete(RECIPES_API_ID, (req, res) => {
+  const recipe = recipes.find((recipe) => recipe.id === req.params.id);
+  if (!recipe) return res.status(400).send(NOT_FOUND);
+
+  const index = recipes.indexOf(recipe);
+  recipes.splice(index, 1);
+
+  return res.send(recipe);
+});
+
 export default router;
