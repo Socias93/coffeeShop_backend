@@ -57,19 +57,18 @@ router.get(INSPO_API_ID, async (req, res) => {
   return res.status(200).send(video);
 });
 
-router.post(INSPO_API, (req, res) => {
+router.post(INSPO_API, async (req, res) => {
   const validation = validate(req.body);
   if (!validation.success)
     return res.status(400).send(validation.error.issues[0].message);
 
-  const newVideo: InspoVideo = {
-    id: Date.now().toString(),
-    title: req.body.title,
-    videoUrl: req.body.videoUrl,
-    imageUrl: req.body.imageUrl,
-  };
-
-  videos.push(newVideo);
+  const newVideo = await prisma.inspo.create({
+    data: {
+      title: req.body.title,
+      videoUrl: req.body.videoUrl,
+      imageUrl: req.body.imageUrl,
+    },
+  });
 
   return res.send(newVideo);
 });
