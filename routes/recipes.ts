@@ -1,6 +1,7 @@
 import express from "express";
 import { Category, getCategories } from "./categories";
 import { validate } from "./schemas/RecipesSchema";
+import { PrismaClient } from "@prisma/client";
 
 const router = express.Router();
 
@@ -124,12 +125,15 @@ export function deleteRecipe(id: string): Recipe | undefined {
   return recipeInDb;
 }
 
+const prisma = new PrismaClient();
+
 const RECIPES_API = "/";
 const RECIPES_API_ID = "/:id";
 const NOT_FOUND = "Recipe not found";
 const CATEGORY_NOT_FOUND = "Category id not found";
 
-router.get(RECIPES_API, (req, res) => {
+router.get(RECIPES_API, async (req, res) => {
+  const recipes = await prisma.recipe.findMany();
   return res.send(recipes);
 });
 
