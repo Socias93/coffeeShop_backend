@@ -1,5 +1,6 @@
 import express from "express";
 import { validate } from "./schemas/InspoSchema";
+import { PrismaClient } from "@prisma/client";
 
 const router = express.Router();
 
@@ -37,42 +38,19 @@ export function getVideo(id: string): InspoVideo | undefined {
   return videos.find((v) => v.id === id);
 }
 
-export function saveVideo(
-  video: Partial<InspoVideo> & { title: string; videoUrl: string }
-): InspoVideo {
-  let v = videos.find((x) => x.id === video.id);
-  if (v) {
-    v.title = video.title;
-    v.videoUrl = video.videoUrl;
-    v.imageUrl = video.imageUrl ?? v.imageUrl;
-    return v;
-  }
-  const newVideo: InspoVideo = {
-    id: Date.now().toString(),
-    title: video.title,
-    videoUrl: video.videoUrl,
-    imageUrl: video.imageUrl,
-  };
-  videos = [newVideo, ...videos];
-  return newVideo;
-}
-
-export function deleteVideo(id: string): InspoVideo | undefined {
-  const v = videos.find((x) => x.id === id);
-  videos = videos.filter((x) => x.id !== id);
-  return v;
-}
+const prisma = new PrismaClient();
 
 const INSPO_API = "/";
 const INSPO_API_ID = "/:id";
 const NOT_FOUND = "Inspo not found";
 
-router.get(INSPO_API, (req, res) => {
+router.get(INSPO_API, async (req, res) => {
+  const videos = await prisma.inspo.findMany();
   return res.send(videos);
 });
 
-router.get(INSPO_API_ID, (req, res) => {
-  const video = videos.find((video) => video.id === req.params.id);
+router.get(INSPO_API_ID, async (req, res) => {
+  const video = await prisma.inspo.findFirst({ where: { id: req.params.id } });
 
   if (!video) return res.status(400).send(NOT_FOUND);
 
