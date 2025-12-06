@@ -165,6 +165,28 @@ router.post(RECIPES_API, (req, res) => {
   return res.status(200).send(newRecipe);
 });
 
+router.put(RECIPES_API_ID, (req, res) => {
+  const recipe = recipes.find((recipe) => recipe.id === req.params.id);
+
+  if (!recipe) return res.status(400).send(NOT_FOUND);
+
+  const validation = validate(req.body);
+  if (!validation.success)
+    return res.status(400).send(validation.error.issues[0].message);
+
+  const category = getCategories().find(
+    (category) => category.id === req.body.categoryId
+  );
+  if (!category) return res.status(400).send(CATEGORY_NOT_FOUND);
+
+  (recipe.title = req.body.title), (recipe.category = category);
+  recipe.description = req.body.description;
+  recipe.ingredients = req.body.ingredients;
+  recipe.imageUrl = req.body.imageUrl;
+
+  return res.status(200).send(recipe);
+});
+
 router.delete(RECIPES_API_ID, (req, res) => {
   const recipe = recipes.find((recipe) => recipe.id === req.params.id);
   if (!recipe) return res.status(400).send(NOT_FOUND);
