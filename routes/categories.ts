@@ -1,3 +1,4 @@
+import { PrismaClient } from "@prisma/client";
 import express from "express";
 
 export interface Category {
@@ -15,12 +16,15 @@ export const categories: Category[] = [
 export function getCategories(): Category[] {
   return categories;
 }
+const prisma = new PrismaClient();
 
 const router = express.Router();
 
 const CATEGORY_API = "/";
 
-router.get(CATEGORY_API, (req, res) => {
+router.get(CATEGORY_API, async (req, res) => {
+  const categories = await prisma.category.findMany();
+
   return res.send(categories);
 });
 

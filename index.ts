@@ -2,6 +2,9 @@ import express from "express";
 import categories from "./routes/categories";
 import recipes from "./routes/recipes";
 import inspo from "./routes/inspo";
+import { PrismaClient } from "@prisma/client";
+
+const prisma = new PrismaClient();
 
 const app = express();
 
