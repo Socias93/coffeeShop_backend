@@ -73,14 +73,15 @@ router.post(INSPO_API, async (req, res) => {
   return res.send(newVideo);
 });
 
-router.delete(INSPO_API_ID, (req, res) => {
-  const video = videos.find((video) => video.id === req.params.id);
+router.delete(INSPO_API_ID, async (req, res) => {
+  const video = await prisma.inspo.findFirst({ where: { id: req.params.id } });
   if (!video) return res.status(400).send(NOT_FOUND);
 
-  const index = videos.indexOf(video);
-  videos.splice(index, 1);
+  const deletedVideo = await prisma.inspo.delete({
+    where: { id: req.params.id },
+  });
 
-  return res.send(video);
+  return res.send(deletedVideo);
 });
 
 export default router;
