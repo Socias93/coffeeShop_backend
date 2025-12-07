@@ -1,5 +1,5 @@
 import express from "express";
-import { Category, getCategories } from "./categories";
+import { categories, Category, getCategories } from "./categories";
 import { validate } from "./schemas/RecipesSchema";
 import { PrismaClient } from "@prisma/client";
 
@@ -147,26 +147,26 @@ router.get(RECIPES_API_ID, async (req, res) => {
   return res.status(200).send(recipe);
 });
 
-router.post(RECIPES_API, (req, res) => {
+router.post(RECIPES_API, async (req, res) => {
   const validation = validate(req.body);
   if (!validation.success)
     return res.status(400).send(validation.error.issues[0].message);
 
-  const category = getCategories().find(
-    (category) => category.id === req.body.categoryId
-  );
+  const category = await prisma.category.findFirst({
+    where: { id: req.body.categoryId },
+  });
+
   if (!category) return res.status(400).send(CATEGORY_NOT_FOUND);
 
-  const newRecipe: Recipe = {
-    id: Date.now().toString(),
-    title: req.body.title,
-    category,
-    description: req.body.description,
-    ingredients: req.body.ingredients,
-    imageUrl: req.body.imageUrl,
-  };
-
-  recipes.push(newRecipe);
+  const newRecipe = await prisma.recipe.create({
+    data: {
+      title: req.body.title,
+      description: req.body.description,
+      categoryId: req.body.categoryId,
+      ingredients: req.body.ingredients,
+      imageUrl: req.body.imageUrl,
+    },
+  });
 
   return res.status(200).send(newRecipe);
 });
