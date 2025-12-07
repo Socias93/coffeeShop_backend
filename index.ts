@@ -2,13 +2,13 @@ import express from "express";
 import categories from "./routes/categories";
 import recipes from "./routes/recipes";
 import inspo from "./routes/inspo";
-import { PrismaClient } from "@prisma/client";
-
-const prisma = new PrismaClient();
+import cors from "cors";
 
 const app = express();
 
 const PORT = 5555;
+
+app.use(cors());
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true, limit: "10mb" }));
