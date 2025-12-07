@@ -137,8 +137,10 @@ router.get(RECIPES_API, async (req, res) => {
   return res.send(recipes);
 });
 
-router.get(RECIPES_API_ID, (req, res) => {
-  const recipe = recipes.find((recipe) => recipe.id === req.params.id);
+router.get(RECIPES_API_ID, async (req, res) => {
+  const recipe = await prisma.recipe.findFirst({
+    where: { id: req.params.id },
+  });
 
   if (!recipe) return res.status(400).send(NOT_FOUND);
 
